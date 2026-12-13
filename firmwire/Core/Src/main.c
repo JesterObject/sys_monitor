@@ -109,7 +109,7 @@ int main(void)
   uint32_t last_rx_tick = 0;
   uint32_t last_anim_tick = 0;
 
-  UI_ShowWaitingScreen();
+  SysMonitor_UI_ShowWaitingScreen();
 
   /* USER CODE END 2 */
 
@@ -124,36 +124,40 @@ int main(void)
     uint32_t now = HAL_GetTick();
 
     // 1. Обработка входящего пакета по USB
-    if (usb_data_ready) {
+    if (usb_data_ready)
+    {
       int cpu, r_pct, r_used10, r_tot10, s_pct, s_used10, s_tot10;
 
       if (sscanf(usb_msg_copy, "C:%d;R:%d,%d,%d;S:%d,%d,%d",
-                 &cpu, &r_pct, &r_used10, &r_tot10, &s_pct, &s_used10, &s_tot10) == 7) {
+                 &cpu, &r_pct, &r_used10, &r_tot10, &s_pct, &s_used10, &s_tot10) == 7)
+      {
 
         // Если это первый пакет после ожидания — перерисовываем интерфейс монитора
         if (!is_connected) {
           is_connected = 1;
-          UI_Init();
+          SysMonitor_UI_Init();
         }
 
         last_rx_tick = now;
-        UI_Update((uint8_t)cpu,
+        SysMonitor_UI_Update((uint8_t)cpu,
                   (uint8_t)r_pct, r_used10 / 10.0f, r_tot10 / 10.0f,
                   (uint8_t)s_pct, s_used10 / 10.0f, s_tot10 / 10.0f);
-                 }
+      }
       usb_data_ready = 0;
     }
 
     // 2. Проверка потери связи с ПК
-    if (is_connected && (now - last_rx_tick > CONNECTION_TIMEOUT_MS)) {
+    if (is_connected && (now - last_rx_tick > CONNECTION_TIMEOUT_MS))
+    {
       is_connected = 0;
-      UI_ShowWaitingScreen();
+      SysMonitor_UI_ShowWaitingScreen();
     }
 
     // 3. Анимация индикатора на экране ожидания (каждые 25 мс)
-    if (!is_connected && (now - last_anim_tick >= 25)) {
+    if (!is_connected && (now - last_anim_tick >= 25))
+    {
       last_anim_tick = now;
-      UI_UpdateWaiting();
+      SysMonitor_UI_UpdateWaiting();
     }
 
   }
@@ -278,20 +282,20 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4, GPIO_PIN_SET);
+  HAL_GPIO_WritePin(TFT_CS_GPIO_Port, TFT_CS_Pin, GPIO_PIN_SET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0|GPIO_PIN_1, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOB, TFT_RESET_Pin|TFT_AO_Pin, GPIO_PIN_RESET);
 
-  /*Configure GPIO pin : PA4 */
-  GPIO_InitStruct.Pin = GPIO_PIN_4;
+  /*Configure GPIO pin : TFT_CS_Pin */
+  GPIO_InitStruct.Pin = TFT_CS_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+  HAL_GPIO_Init(TFT_CS_GPIO_Port, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : PB0 PB1 */
-  GPIO_InitStruct.Pin = GPIO_PIN_0|GPIO_PIN_1;
+  /*Configure GPIO pins : TFT_RESET_Pin TFT_AO_Pin */
+  GPIO_InitStruct.Pin = TFT_RESET_Pin|TFT_AO_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;

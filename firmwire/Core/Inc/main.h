@@ -57,6 +57,12 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define TFT_CS_Pin GPIO_PIN_4
+#define TFT_CS_GPIO_Port GPIOA
+#define TFT_RESET_Pin GPIO_PIN_0
+#define TFT_RESET_GPIO_Port GPIOB
+#define TFT_AO_Pin GPIO_PIN_1
+#define TFT_AO_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 
